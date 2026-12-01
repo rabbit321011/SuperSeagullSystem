@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SuperSeagullSystem · 账号管理控制台</title>
+  <style>
+    :root {
+      --bg: #f5f7fa;
+      --panel: #ffffff;
+      --panel-2: #f8fafc;
+      --border: #e2e8f0;
+      --text: #1e293b;
+      --muted: #64748b;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --green: #16a34a;
+      --yellow: #d97706;
+      --red: #dc2626;
+      --radius: 10px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 17px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .brand span.sub {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--muted);
+    }
+    .conn-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    input, select, button {
+      font: inherit;
+      color: var(--text);
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      padding: 7px 11px;
+      font-size: 13px;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+    button {
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+    }
+    button:hover:not(:disabled) {
+      border-color: #cbd5e1;
+      background: #f1f5f9;
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    button.primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+    button.danger {
+      background: #fef2f2;
+      border-color: #fecaca;
+      color: var(--red);
+    }
+    button.danger:hover:not(:disabled) {
+      background: #fee2e2;
+    }
+
+    main {
+      max-width: 1220px;
+      margin: 20px auto;
+      padding: 0 20px 40px;
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      main { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .card + .card { margin-top: 16px; }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin: 0;
+      color: #0f172a;
+    }
+    .muted { color: var(--muted); font-size: 12px; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      background: #94a3b8;
+    }
+    .dot.online { background: var(--green); }
+    .dot.offline { background: #94a3b8; }
+    .dot.need_login { background: var(--yellow); }
+    .dot.rate_limited, .dot.disabled { background: var(--red); }
+
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .field select, .field input { width: 100%; }
+
+    .qr-box {
+      margin-top: 14px;
+      padding: 16px;
+      border-radius: var(--radius);
+      border: 1px dashed #cbd5e1;
+      background: var(--panel-2);
+      text-align: center;
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .qr-box img {
+      max-width: 100%;
+      max-height: 260px;
+      width: auto;
+      height: auto;
+      border-radius: 8px;
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 6px;
+    }
+    .qr-status {
+      font-size: 13px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+    .qr-status.ok { background: #f0fdf4; color: #15803d; }
+    .qr-status.err { background: #fef2f2; color: #b91c1c; }
+    .qr-status.warn { background: #fffbeb; color: #b45309; }
+
+    .acc-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+    }
+    .acc-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, transform 0.12s;
+    }
+    .acc-card:hover {
+      border-color: #94a3b8;
+      background: #ffffff;
+      transform: translateY(-1px);
+    }
+    .acc-card.active {
+      border-color: var(--accent);
+      background: #ffffff;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.14);
+    }
+    .avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      object-fit: cover;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: #475569;
+      overflow: hidden;
+    }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .acc-meta { min-width: 0; flex: 1; }
+    .acc-name {
+      font-weight: 600;
+      font-size: 14px;
+      color: #0f172a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .acc-num { font-size: 12px; color: var(--muted); font-family: ui-monospace, Consolas, monospace; }
+    .acc-tags {
+      margin-top: 5px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+    }
+    .tag {
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 5px;
+      background: #f1f5f9;
+      color: #475569;
+    }
+    .tag.virtual { background: #f3e8ff; color: #7e22ce; }
+    .tag.driver { background: #eff6ff; color: #1d4ed8; }
+
+    .detail-panel {
+      margin-top: 16px;
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+    }
+    .conv-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-top: 10px;
+    }
+    .conv-table th, .conv-table td {
+      text-align: left;
+      padding: 8px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .conv-table th { color: var(--muted); font-weight: 500; font-size: 12px; background: var(--panel-2); }
+    .mono { font-family: ui-monospace, Consolas, monospace; }
+
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.2);
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 999;
+      max-width: 360px;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.err { background: #b91c1c; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span>SuperSeagullSystem</span>
+      <span class="sub">账号与协议端管理</span>
+    </div>
+    <div class="conn-bar">
+      <input id="apiBase" type="text" style="width: 220px" placeholder="http://127.0.0.1:3100" title="后端地址" />
+      <button class="primary" id="btnConnect">连接并刷新</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 左侧：客户端列表 + 扫码登录 + 虚拟账号 -->
+    <section>
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">已启用客户端</h2>
+          <button id="btnRefreshClients">刷新</button>
+        </div>
+        <div id="clientChips" class="chips">
+          <span class="muted">正在加载…</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">扫码登录 QQ</h2>
+        </div>
+        <div class="field">
+          <label for="signinClient">登录客户端（默认 auto 自动选择）</label>
+          <select id="signinClient">
+            <option value="auto">auto（自动选择）</option>
+          </select>
+        </div>
+        <div class="row">
+          <button class="primary" id="btnSignin" style="flex: 1">获取登录二维码</button>
+          <button class="danger" id="btnKillSignin" disabled>取消扫码</button>
+        </div>
+        <div class="qr-box" id="qrBox">
+          <div class="muted">选择客户端后点击「获取登录二维码」<br />首次拉起可能需要数秒到数十秒</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">创建虚拟账号</h2>
+        </div>
+        <div class="field">
+          <label for="virtName">标识名（英文字母/数字，生成 v:&lt;slug&gt;）</label>
+          <input id="virtName" type="text" placeholder="例如 assistant" />
+        </div>
+        <div class="field">
+          <label for="virtAlias">显示昵称（可选）</label>
+          <input id="virtAlias" type="text" placeholder="例如 本地助手" />
+        </div>
+        <button id="btnCreateVirtual" style="width: 100%">创建虚拟账号</button>
+      </div>
+    </section>
+
+    <!-- 右侧：账号列表 + 选中账号详情 + 好友/加群审批 -->
+    <section>
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">账号列表</h2>
+            <div class="muted" id="accSummary">正在连接后端…</div>
+          </div>
+          <div class="row">
+            <button id="btnRefreshAccounts">刷新账号</button>
+          </div>
+        </div>
+
+        <div id="accountList" class="acc-list"></div>
+
+        <div id="detailPanel" class="detail-panel" style="display: none">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title" id="detailTitle">账号详情</h3>
+              <div class="muted" id="detailSub"></div>
+            </div>
+            <div class="row">
+              <input type="file" id="avatarFile" accept="image/*" style="display: none" />
+              <button id="btnChangeAvatar">更换头像</button>
+              <button id="btnRefreshDetail">刷新会话</button>
+              <button class="danger" id="btnDeleteAccount">删除账号</button>
+            </div>
+          </div>
+          <div id="convWrap"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">好友 / 加群审批</h2>
+            <div class="muted" id="reqSummary">暂无待处理申请</div>
+          </div>
+          <div class="row">
+            <select id="reqFilterState" style="padding: 5px 9px">
+              <option value="pending">仅待处理</option>
+              <option value="all">全部记录</option>
+            </select>
+            <button id="btnRefreshRequests">刷新申请</button>
+          </div>
+        </div>
+        <div class="row" style="margin-bottom: 12px">
+          <select id="reqFromAcc" style="flex: 1; min-width: 120px"></select>
+          <span class="muted">→</span>
+          <select id="reqToAcc" style="flex: 1; min-width: 120px"></select>
+          <input id="reqComment" type="text" placeholder="验证消息（可选）" style="flex: 1; min-width: 120px" />
+          <button id="btnSendFriendReq">发起本地加好友</button>
+        </div>
+        <div id="reqWrap">
+          <div class="muted">正在加载…</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const LS_BASE = 'sss_admin_base';
+    // 通过后端访问时自动注入本机 key；直接 file:// 打开时退回默认开发 key
+    const INJECTED_KEY = '__AUTO_RPC_KEY__';
+    const RPC_KEY = INJECTED_KEY && !INJECTED_KEY.startsWith('__AUTO_')
+      ? INJECTED_KEY
+      : 'dev:dev-secret-change-me';
+
+    const $ = (id) => document.getElementById(id);
+
+    const state = {
+      clients: [],
+      accounts: [],
+      selectedAccount: null,
+      signinId: null,
+      signinClient: null,
+      pollTimer: null,
+    };
+
+    function toast(msg, isErr = false) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.className = 'toast show' + (isErr ? ' err' : '');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => { el.className = 'toast'; }, 3200);
+    }
+
+    function getBase() {
+      return ($('apiBase').value.trim() || 'http://127.0.0.1:3100').replace(/\/+$/, '');
+    }
+
+    function saveBase() {
+      localStorage.setItem(LS_BASE, getBase());
+    }
+
+    async function rpc(f, p = {}) {
+      const res = await fetch(getBase() + '/rpc', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ key: RPC_KEY, f, p }),
+      });
+      const json = await res.json();
+      if (!json.ok) {
+        const err = json.error || {};
+        throw new Error((err.code ? '[' + err.code + '] ' : '') + (err.message || '请求失败'));
+      }
+      return json.data;
+    }
+
+    function fmtTime(ts) {
+      if (!ts) return '-';
+      return new Date(ts).toLocaleString();
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /* ---------------- 客户端列表 ---------------- */
+
+    async function loadClients() {
+      const list = await rpc('list_enable_client');
+      state.clients = Array.isArray(list) ? list : [];
+
+      const chips = $('clientChips');
+      if (state.clients.length === 0) {
+        chips.innerHTML = '<span class="muted">当前没有启用的兼容层客户端（请检查 QQ_bot/CompatibilityLayer/）</span>';
+      } else {
+        chips.innerHTML = state.clients.map((c) => `
+          <span class="chip">
+            <span class="dot online"></span>
+            <strong>${escapeHtml(c.name)}</strong>
+            <span class="muted">${escapeHtml(c.label)}</span>
+          </span>
+        `).join('');
+      }
+
+      const sel = $('signinClient');
+      const prev = sel.value || 'auto';
+      sel.innerHTML = '<option value="auto">auto（自动选择）</option>' +
+        state.clients
+          .filter((c) => c.supports_signin)
+          .map((c) => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)} — ${escapeHtml(c.label)}</option>`)
+          .join('');
+      if ([...sel.options].some((o) => o.value === prev)) sel.value = prev;
+    }
+
+    /* ---------------- 扫码登录 ---------------- */
+
+    function stopPolling() {
+      if (state.pollTimer) {
+        clearInterval(state.pollTimer);
+        state.pollTimer = null;
+      }
+      state.signinId = null;
+      state.signinClient = null;
+      $('btnSignin').disabled = false;
+      $('btnKillSignin').disabled = true;
+    }
+
+    function renderQr(imgSrc, statusText, statusClass = '') {
+      const box = $('qrBox');
+      box.innerHTML = `
+        ${imgSrc ? `<img id="qrImg" src="${imgSrc}" alt="登录二维码" />` : ''}
+        <div class="qr-status ${statusClass}">${escapeHtml(statusText)}</div>
+      `;
+    }
+
+    async function startSignin() {
+      if (state.signinId) return;
+      saveBase();
+      const client = $('signinClient').value || 'auto';
+      $('btnSignin').disabled = true;
+      renderQr('', `正在拉起客户端 (${client}) 并获取二维码…`);
+
+      try {
+        const res = await rpc('signin', { client });
+        state.signinId = res.signin_id;
+        state.signinClient = res.client || client;
+        $('btnKillSignin').disabled = false;
+        renderQr(res.QRcode, `请使用手机 QQ 扫码（${state.signinClient}）`);
+
+        state.pollTimer = setInterval(pollSignin, 2000);
+      } catch (e) {
+        $('btnSignin').disabled = false;
+        renderQr('', e.message || String(e), 'err');
+        toast(e.message || String(e), true);
+      }
+    }
+
+    async function pollSignin() {
+      if (!state.signinId) return;
+      try {
+        const r = await rpc('signin_poll', { signin_id: state.signinId });
+        if (r.state === 'waiting') {
+          if (r.qrcode) {
+            const img = $('qrImg');
+            if (img) img.src = r.qrcode;
+            else renderQr(r.qrcode, `等待扫码确认（${state.signinClient}）`);
+          }
+          return;
+        }
+        stopPolling();
+        if (r.state === 'ok') {
+          renderQr('', `登录成功！QQ 号：${r.qq_number || ''}`, 'ok');
+          toast(`账号 ${r.qq_number || ''} 登录成功`);
+          await loadAccounts();
+        } else if (r.state === 'duplicate') {
+          renderQr('', `该 QQ 号（${r.qq_number || ''}）已在线，已取消重复登录`, 'warn');
+        } else if (r.state === 'timeout') {
+          renderQr('', '二维码已超时，请重新获取', 'warn');
+        } else if (r.state === 'killed') {
+          renderQr('', '已取消本次扫码', 'warn');
+        } else {
+          renderQr('', `登录失败：${r.detail || r.state}`, 'err');
+        }
+      } catch (e) {
+        stopPolling();
+        renderQr('', `轮询异常：${e.message || String(e)}`, 'err');
+      }
+    }
+
+    async function killSignin() {
+      if (!state.signinId) return;
+      const id = state.signinId;
+      try {
+        await rpc('kill_signin', { signin_id: id });
+        stopPolling();
+        renderQr('', '已取消本次扫码', 'warn');
+        toast('已取消扫码');
+      } catch (e) {
+        toast(e.message || String(e), true);
+      }
+    }
+
+    /* ---------------- 账号列表与详情 ---------------- */
+
+    async function loadAccounts() {
+      const list = await rpc('list_account');
+      state.accounts = Array.isArray(list) ? list : [];
+
+      const onlineCount = state.accounts.filter((a) => a.state === 'online').length;
+      $('accSummary').textContent = `共 ${state.accounts.length} 个账号，${onlineCount} 个在线`;
+
+      // 同步更新本地加好友下拉框
+      const optHtml = state.accounts
+        .map((a) => `<option value="${escapeHtml(a.number)}">${escapeHtml(a.alias || a.number)} (${escapeHtml(a.number)})</option>`)
+        .join('');
+      const prevFrom = $('reqFromAcc').value;
+      const prevTo = $('reqToAcc').value;
+      $('reqFromAcc').innerHTML = optHtml || '<option value="">无账号</option>';
+      $('reqToAcc').innerHTML = optHtml || '<option value="">无账号</option>';
+      if (prevFrom && state.accounts.some((a) => a.number === prevFrom)) $('reqFromAcc').value = prevFrom;
+      if (prevTo && state.accounts.some((a) => a.number === prevTo)) $('reqToAcc').value = prevTo;
+
+      const wrap = $('accountList');
+      if (state.accounts.length === 0) {
+        wrap.innerHTML = '<div class="muted">暂无账号，请在左侧扫码登录或创建虚拟账号。</div>';
+        $('detailPanel').style.display = 'none';
+        return;
+      }
+
+      wrap.innerHTML = state.accounts.map((a) => {
+        const isActive = state.selectedAccount === a.number;
+        const isVirt = a.kind === 'virtual';
+        const display = a.alias || a.number;
+        return `
+          <div class="acc-card ${isActive ? 'active' : ''}" data-acc="${escapeHtml(a.number)}">
+            <div class="avatar" id="av-${escapeHtml(a.number)}">${escapeHtml(display.slice(0, 1).toUpperCase())}</div>
+            <div class="acc-meta">
+              <div class="acc-name">${escapeHtml(display)}</div>
+              <div class="acc-num">${escapeHtml(a.number)}</div>
+              <div class="acc-tags">
+                <span class="chip" style="padding:1px 7px;font-size:11px">
+                  <span class="dot ${escapeHtml(a.state)}"></span>${escapeHtml(a.state)}
+                </span>
+                ${isVirt
+                  ? '<span class="tag virtual">virtual</span>'
+                  : '<span class="tag driver">QQ</span>'}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      wrap.querySelectorAll('.acc-card').forEach((el) => {
+        el.addEventListener('click', () => selectAccount(el.dataset.acc));
+      });
+
+      for (const a of state.accounts) {
+        rpc('get_profile_picture', { account: a.number, friend_qq_number: a.number })
+          .then((r) => {
+            if (r && r.image) {
+              const box = $('av-' + a.number);
+              if (box) box.innerHTML = `<img src="${r.image}" alt="" />`;
+            }
+          })
+          .catch(() => {});
+      }
+
+      if (state.selectedAccount && state.accounts.some((a) => a.number === state.selectedAccount)) {
+        await loadAccountDetail(state.selectedAccount);
+      }
+    }
+
+    async function selectAccount(number) {
+      state.selectedAccount = number;
+      $('accountList').querySelectorAll('.acc-card').forEach((el) => {
+        el.classList.toggle('active', el.dataset.acc === number);
+      });
+      await loadAccountDetail(number);
+    }
+
+    async function loadAccountDetail(number) {
+      const acc = state.accounts.find((a) => a.number === number);
+      if (!acc) return;
+      $('detailPanel').style.display = 'block';
+      $('detailTitle').textContent = `${acc.alias || acc.number}（${acc.number}）`;
+
+      try {
+        const [st, convs] = await Promise.all([
+          rpc('status', { account: number }),
+          rpc('list_conversation', { account: number }),
+        ]);
+        const kindText = acc.kind === 'virtual' ? '虚拟账号' : 'QQ 账号';
+        $('detailSub').textContent = `${kindText} · 状态: ${st.state} · 自 ${fmtTime(st.since)}`;
+
+        const rows = Array.isArray(convs) ? convs : [];
+        if (rows.length === 0) {
+          $('convWrap').innerHTML = '<div class="muted" style="margin-top:8px">暂无会话记录</div>';
+          return;
+        }
+        const fmtMB = (b) => b > 0 ? (b >= 1048576 ? (b / 1048576).toFixed(1).replace(/\.0$/, '') + ' MB' : Math.round(b / 1024) + ' KB') : '不限';
+        $('convWrap').innerHTML = `
+          <table class="conv-table">
+            <thead>
+              <tr>
+                <th>类型</th>
+                <th>名称</th>
+                <th>号码</th>
+                <th>权限</th>
+                <th>媒体限额 (总/单)</th>
+                <th>最近消息时间</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows.slice(0, 100).map((c) => `
+                <tr>
+                  <td><span class="tag">${c.type === 'group' ? '群' : '好友'}</span></td>
+                  <td>${escapeHtml(c.name || '-')}</td>
+                  <td class="mono">${escapeHtml(c.number)}</td>
+                  <td>${escapeHtml(c.permission)}</td>
+                  <td class="muted">${fmtMB(c.max_media_bytes || 0)} / ${c.max_single_media_bytes > 0 ? fmtMB(c.max_single_media_bytes) : '5 GB'}</td>
+                  <td class="muted">${fmtTime(c.last_date)}</td>
+                  <td><button style="padding:3px 8px;font-size:12px" data-limit-conv="${escapeHtml(c.number)}" data-limit-total="${c.max_media_bytes || 0}" data-limit-single="${c.max_single_media_bytes || 0}">限额</button></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+        $('convWrap').querySelectorAll('[data-limit-conv]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const convNum = btn.dataset.limitConv;
+            const curTotalMB = Number(btn.dataset.limitTotal || 0) / 1048576;
+            const curSingleMB = Number(btn.dataset.limitSingle || 0) / 1048576;
+            const totalIn = prompt(`设置会话 ${convNum} 的最大本地媒体总体积（MB，0 表示不限）：`, String(curTotalMB || 0));
+            if (totalIn === null) return;
+            const singleIn = prompt(`设置会话 ${convNum} 的单个文件最大下载体积（MB，0 表示默认 5GB）：`, String(curSingleMB || 0));
+            if (singleIn === null) return;
+            const totalMB = Number(totalIn.trim());
+            const singleMB = Number(singleIn.trim());
+            if (!Number.isFinite(totalMB) || totalMB < 0 || !Number.isFinite(singleMB) || singleMB < 0) {
+              return toast('请输入非负数字', true);
+            }
+            try {
+              const r = await rpc('set_conv_media_limit', {
+                account: number,
+                conversation_number: convNum,
+                max_media_bytes: Math.round(totalMB * 1048576),
+                max_single_media_bytes: Math.round(singleMB * 1048576),
+              });
+              toast(`已更新限额${r.evicted ? '，立即淘汰 ' + r.evicted + ' 个旧文件' : ''}`);
+              await loadAccountDetail(number);
+            } catch (e) {
+              toast(e.message || String(e), true);
+            }
+          });
+        });
+      } catch (e) {
+        $('convWrap').innerHTML = `<div class="muted">${escapeHtml(e.message || String(e))}</div>`;
+      }
+    }
+
+    async function createVirtual() {
+      saveBase();
+      const name = $('virtName').value.trim();
+      const alias = $('virtAlias').value.trim();
+      try {
+        const res = await rpc('create_virtual_account', { name, alias });
+        $('virtName').value = '';
+        $('virtAlias').value = '';
+        toast(`已创建虚拟账号 ${res.number}`);
+        await loadAccounts();
+      } catch (e) {
+        toast(e.message || String(e), true);
+      }
+    }
+
+    async function uploadAvatar(file) {
+      if (!file || !state.selectedAccount) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const dataUrl = String(reader.result || '');
+          const b64 = dataUrl.includes(',') ? dataUrl.split(',')[1] : dataUrl;
+          const res = await rpc('set_profile_picture', {
+            account: state.selectedAccount,
+            image: 'base64://' + b64,
+          });
+          toast(res.applied_to_platform ? '头像已更新并同步到平台' : '本地头像已更新（平台未在线）');
+          await loadAccounts();
+        } catch (e) {
+          toast(e.message || String(e), true);
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function deleteSelectedAccount() {
+      const account = state.selectedAccount;
+      if (!account) return;
+      const acc = state.accounts.find((a) => a.number === account);
+      const label = acc ? `${acc.alias || acc.number}（${acc.number}）` : account;
+      const ok = confirm(
+        `确定要删除账号 ${label} 吗？\n\n这会停止其运行中的客户端实例、清理本地账号目录，并永久删除该账号在数据库中的所有会话与聊天记录。`
+      );
+      if (!ok) return;
+
+      const btn = $('btnDeleteAccount');
+      btn.disabled = true;
+      try {
+        await rpc('delete_account', { account });
+        state.selectedAccount = null;
+        $('detailPanel').style.display = 'none';
+        toast(`已删除账号 ${account}`);
+        await loadAccounts();
+      } catch (e) {
+        toast(e.message || String(e), true);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    /* ---------------- 好友 / 加群审批 ---------------- */
+
+    async function loadRequests() {
+      const filterState = $('reqFilterState').value || 'pending';
+      const list = await rpc('list_request', { state: filterState, limit: 100 });
+      const rows = Array.isArray(list) ? list : [];
+      const pendingCount = rows.filter((r) => r.state === 'pending').length;
+      $('reqSummary').textContent = filterState === 'pending'
+        ? (rows.length ? `${rows.length} 条待处理申请` : '暂无待处理申请')
+        : `共 ${rows.length} 条记录，其中 ${pendingCount} 条待处理`;
+
+      const wrap = $('reqWrap');
+      if (rows.length === 0) {
+        wrap.innerHTML = '<div class="muted">暂无符合条件的好友或加群申请</div>';
+        return;
+      }
+
+      wrap.innerHTML = `
+        <table class="conv-table">
+          <thead>
+            <tr>
+              <th>账号</th>
+              <th>类型</th>
+              <th>申请人 / 群号</th>
+              <th>验证消息</th>
+              <th>时间</th>
+              <th>状态 / 操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map((r) => {
+              const typeLabel = r.request_type === 'friend'
+                ? '好友申请'
+                : (r.sub_type === 'invite' ? '邀请入群' : '加群申请');
+              const target = r.request_type === 'group'
+                ? `群 ${escapeHtml(r.group_id || '-')} / 用户 ${escapeHtml(r.user_id || '-')}`
+                : `用户 ${escapeHtml(r.user_id || '-')}`;
+              const actionHtml = r.state === 'pending'
+                ? `<div class="row">
+                    <button class="primary" style="padding:4px 9px;font-size:12px" data-req-approve="${r.id}">同意</button>
+                    <button class="danger" style="padding:4px 9px;font-size:12px" data-req-reject="${r.id}" data-req-type="${escapeHtml(r.request_type)}">拒绝</button>
+                  </div>`
+                : `<span class="tag">${r.state === 'approved' ? '已同意' : '已拒绝'}${r.reason ? ' · ' + escapeHtml(r.reason) : ''}</span>`;
+              return `
+                <tr>
+                  <td class="mono">${escapeHtml(r.account)}</td>
+                  <td><span class="tag">${typeLabel}</span></td>
+                  <td class="mono">${target}</td>
+                  <td>${escapeHtml(r.comment || '-')}</td>
+                  <td class="muted">${fmtTime(r.platform_ts || r.created_at)}</td>
+                  <td>${actionHtml}</td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      `;
+
+      wrap.querySelectorAll('[data-req-approve]').forEach((btn) => {
+        btn.addEventListener('click', () => handleReqAction(Number(btn.dataset.reqApprove), true, ''));
+      });
+      wrap.querySelectorAll('[data-req-reject]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const isGroup = btn.dataset.reqType === 'group';
+          const reason = isGroup ? (prompt('请输入拒绝理由（可留空）：', '') ?? null) : '';
+          if (isGroup && reason === null) return;
+          handleReqAction(Number(btn.dataset.reqReject), false, reason || '');
+        });
+      });
+    }
+
+    async function handleReqAction(id, approve, reason) {
+      try {
+        await rpc('handle_request', { id, approve, reason });
+        toast(approve ? '已同意该申请' : '已拒绝该申请');
+        await Promise.all([loadRequests(), loadAccounts()]);
+      } catch (e) {
+        toast(e.message || String(e), true);
+      }
+    }
+
+    async function connectAll() {
+      saveBase();
+      try {
+        await Promise.all([loadClients(), loadAccounts(), loadRequests()]);
+      } catch (e) {
+        $('accSummary').textContent = '未连接到后端，请确认已运行 pnpm start';
+        $('clientChips').innerHTML = '<span class="muted">未连接到后端</span>';
+        $('reqWrap').innerHTML = '<div class="muted">未连接到后端</div>';
+        toast(e.message || String(e), true);
+      }
+    }
+
+    /* ---------------- 初始化绑定 ---------------- */
+
+    (function initUi() {
+      const defaultBase = location.protocol.startsWith('http') ? location.origin : 'http://127.0.0.1:3100';
+      $('apiBase').value = localStorage.getItem(LS_BASE) || defaultBase;
+
+      $('btnConnect').addEventListener('click', () => {
+        connectAll().then(() => toast('已刷新'));
+      });
+      $('btnRefreshClients').addEventListener('click', () => loadClients().catch((e) => toast(e.message, true)));
+      $('btnRefreshAccounts').addEventListener('click', () => loadAccounts().catch((e) => toast(e.message, true)));
+      $('btnRefreshRequests').addEventListener('click', () => loadRequests().catch((e) => toast(e.message, true)));
+      $('reqFilterState').addEventListener('change', () => loadRequests().catch((e) => toast(e.message, true)));
+      $('btnSendFriendReq').addEventListener('click', async () => {
+        const account = $('reqFromAcc').value;
+        const target_account = $('reqToAcc').value;
+        const comment = $('reqComment').value.trim();
+        if (!account || !target_account) return toast('请先选择发起账号和目标账号', true);
+        try {
+          await rpc('send_friend_request', { account, target_account, comment });
+          $('reqComment').value = '';
+          toast(`已向 ${target_account} 发起本地好友申请`);
+          await loadRequests();
+        } catch (e) {
+          toast(e.message || String(e), true);
+        }
+      });
+      $('btnSignin').addEventListener('click', startSignin);
+      $('btnKillSignin').addEventListener('click', killSignin);
+      $('btnCreateVirtual').addEventListener('click', createVirtual);
+      $('btnRefreshDetail').addEventListener('click', () => {
+        if (state.selectedAccount) loadAccountDetail(state.selectedAccount);
+      });
+      $('btnDeleteAccount').addEventListener('click', deleteSelectedAccount);
+      $('btnChangeAvatar').addEventListener('click', () => $('avatarFile').click());
+      $('avatarFile').addEventListener('change', (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (f) uploadAvatar(f);
+        e.target.value = '';
+      });
+
+      connectAll();
+    })();
+  </script>
+</body>
+</html>

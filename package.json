@@ -1,0 +1,32 @@
+{
+  "name": "super-seagull-system",
+  "type": "module",
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "QQ 中间层数据层：多账号 OneBot/NeroNet 兼容接入 + 本地聊天记录与媒体配额存储 + 统一拉模式 RPC 接口",
+  "engines": {
+    "node": ">=22.5"
+  },
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "start": "tsx src/main.ts",
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "smoke": "tsx temp/smoke.ts",
+    "mock": "tsx temp/mock-napcat.ts",
+    "integration": "tsx temp/integration.ts",
+    "launcher": "tsx temp/launch-test.ts",
+    "compat": "tsx temp/compat-test.ts",
+    "all": "pnpm -s typecheck && pnpm -s smoke && pnpm -s integration && pnpm -s launcher && pnpm -s qr && pnpm -s compat",
+    "qr": "tsx temp/qr-test.ts"
+  },
+  "dependencies": {
+    "ws": "^8.18.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "@types/ws": "^8.5.13",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

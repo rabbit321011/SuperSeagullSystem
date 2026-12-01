@@ -1,0 +1,34 @@
+# Dependencies & build
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Runtime secrets & local data
+config.json
+share.json
+shares/
+data.sqlite
+data.sqlite-shm
+data.sqlite-wal
+media/
+accounts/
+*.log
+
+# Third-party QQ protocol clients (keep README only)
+/QQ_bot/Client/*
+!/QQ_bot/Client/README.md
+
+# Local scratch scripts in temp/ (keep formal test suite only)
+/temp/*
+!/temp/smoke.ts
+!/temp/integration.ts
+!/temp/launch-test.ts
+!/temp/qr-test.ts
+!/temp/compat-test.ts
+!/temp/mock-napcat.ts
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,24 @@
+{
+  "port": 3100,
+  "napcat": {
+    "shellPath": "",
+    "qqPath": "",
+    "portBase": 5322,
+    "heartInterval": 30000,
+    "qrTimeoutMs": 600000
+  },
+  "keys": [
+    {
+      "id": "dev",
+      "secret": "dev-secret-change-me",
+      "permission": 10
+    }
+  ],
+  "acl": [
+    {
+      "key": "dev",
+      "account": "*",
+      "conv": "*"
+    }
+  ]
+}
